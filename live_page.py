@@ -46,7 +46,7 @@ def rtc_config():
 
 
 def status_chips(cam_on, rec_on, blur, fps, elapsed=0, n=None):
-    h = chip("CAMERA ON", ACCENT) if cam_on else chip("CAMERA OFF", "#64748B", "○")
+    h = chip("CAMERA ON", ACCENT) if cam_on else chip("CAMERA OFF", "#6F9285", "○")
     cls = ss.get("class_name", "All classes")
     if cam_on:
         h += chip(("CLASS " + cls.upper()) if cls != "All classes" else "NO CLASS SET", ACCENT if cls != "All classes" else WARN, "")
@@ -73,11 +73,11 @@ def mini_timeline_html(sid, minutes=15):
     span = max((end - start).total_seconds(), 1)
     X = lambda t: (t - start).total_seconds() / span * W
     line = " ".join(f"{X(t):.1f},{H - 16 - p / 100 * (H - 26):.1f}" for t, p in zip(rd["ts"], rd["class_pct"]))
-    out = [f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" style="width:100%;height:{H}px;background:#101626;'
-           f'border:1px solid #1E2740;border-radius:8px"><polyline fill="none" stroke="{ACCENT}" stroke-width="2" points="{line}"/>']
+    out = [f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" style="width:100%;height:{H}px;background:#12302A;'
+           f'border:1px solid #234A40;border-radius:8px"><polyline fill="none" stroke="{ACCENT}" stroke-width="2" points="{line}"/>']
     for r in store.phone_intervals(ev, end).itertuples():
-        out.append(f'<rect x="{X(r.start):.1f}" y="{H - 10}" width="{max(X(r.end) - X(r.start), 3):.1f}" height="5" rx="2" fill="#F59E0B"/>')
-    colour = {"hand_raised": "#A78BFA", "engagement_drop": BAD, "question_asked": "#60A5FA"}
+        out.append(f'<rect x="{X(r.start):.1f}" y="{H - 10}" width="{max(X(r.end) - X(r.start), 3):.1f}" height="5" rx="2" fill="#F472B6"/>')
+    colour = {"hand_raised": "#C4B5FD", "engagement_drop": BAD, "question_asked": "#7DD3FC"}
     for r in ev.itertuples():
         if r.event_type == "hand_raised":
             out.append(f'<circle cx="{X(r.ts):.1f}" cy="7" r="3.5" fill="{colour[r.event_type]}"/>')
@@ -94,7 +94,7 @@ def panel_html(snap):
     c = snap["counts"]
     if c is None:
         dash = [(l, "-", col) for l, col in (("Engaged", GOOD), ("Partial", WARN), ("Disengaged", BAD),
-                                             ("Hands raised", "#A78BFA"), ("Phones", "#F59E0B"), ("Students", "#60A5FA"))]
+                                             ("Hands raised", "#C4B5FD"), ("Phones", "#F472B6"), ("Students", "#7DD3FC"))]
         return ui.big_kpi("Class engagement (AI estimate)", "--", MUTED) + ui.tile_grid(dash)
     trend, delta, dcol = snap["trend"], "", MUTED
     if len(trend) > 1:
@@ -102,8 +102,8 @@ def panel_html(snap):
         delta, dcol = f"{d:+.0f} / 60s", GOOD if d >= 0 else BAD
     top = max(c["emotions"], key=c["emotions"].get) if c["emotions"] else None
     tiles = [("Engaged", c["engaged"], GOOD), ("Partial", c["partial"], WARN), ("Disengaged", c["disengaged"], BAD),
-             ("Hands raised", c["hands"], "#A78BFA"), ("Phones", c["phones"], "#F59E0B"),
-             ("Students", c["total"], "#60A5FA"), ("Facing board", f'{c["facing"]}/{c["total"]}', ACCENT),
+             ("Hands raised", c["hands"], "#C4B5FD"), ("Phones", c["phones"], "#F472B6"),
+             ("Students", c["total"], "#7DD3FC"), ("Facing board", f'{c["facing"]}/{c["total"]}', ACCENT),
              ("Expression", top.capitalize() if top else "n/a", MUTED), ("Recording", "ON" if snap["rec"] else "OFF", MUTED)]
     return (ui.big_kpi("Class engagement (AI estimate)", f'{snap["pct"]:.0f}%', ui.pct_colour(snap["pct"]),
                        delta, dcol, trend[-90:]) + ui.tile_grid(tiles))

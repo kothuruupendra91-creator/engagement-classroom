@@ -91,7 +91,7 @@ def compare_page(pages):
         x=alt.X("Minutes:Q", title="Minutes into session"),
         y=alt.Y("class_pct:Q", title="Engagement %", scale=alt.Scale(domain=[0, 100])),
         color=alt.Color("Session:N", legend=alt.Legend(orient="bottom", title=None),
-                        scale=alt.Scale(range=["#22D3EE", "#F59E0B", "#A78BFA", "#F472B6", "#4ADE80", "#60A5FA"])),
+                        scale=alt.Scale(range=["#FFD84D", "#F472B6", "#C4B5FD", "#FDBA74", "#6EE7A8", "#7DD3FC"])),
         tooltip=["Session", alt.Tooltip("Minutes:Q", format=".1f"), alt.Tooltip("class_pct:Q", format=".0f")]
     ).properties(height=320), use_container_width=True)
 
@@ -103,7 +103,7 @@ def compare_page(pages):
             x=alt.X("Label:N", title=None, axis=alt.Axis(labelAngle=0, labelLimit=140)),
             xOffset="Measure:N", y=alt.Y("Percent:Q", scale=alt.Scale(domain=[0, 100]), title="%"),
             color=alt.Color("Measure:N", scale=alt.Scale(domain=["Engagement", "Lowest", "Highest"],
-                                                          range=["#22D3EE", "#F87171", "#4ADE80"]),
+                                                          range=["#FFD84D", "#FF7B7B", "#6EE7A8"]),
                             legend=alt.Legend(orient="bottom", title=None)),
             tooltip=["Label", "Measure", alt.Tooltip("Percent:Q", format=".0f")]).properties(height=260),
             use_container_width=True)
@@ -117,7 +117,7 @@ def compare_page(pages):
         st.altair_chart(alt.Chart(m2).mark_bar().encode(
             x=alt.X("Label:N", title=None, axis=alt.Axis(labelAngle=0, labelLimit=140)), xOffset="Measure:N",
             y=alt.Y("Rate:Q", title="Per 10 minutes"),
-            color=alt.Color("Measure:N", scale=alt.Scale(range=["#A78BFA", "#F59E0B"]),
+            color=alt.Color("Measure:N", scale=alt.Scale(range=["#C4B5FD", "#F472B6"]),
                             legend=alt.Legend(orient="bottom", title=None)),
             tooltip=["Label", "Measure", "Rate"]).properties(height=260), use_container_width=True)
 

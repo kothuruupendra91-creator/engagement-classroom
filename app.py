@@ -38,7 +38,7 @@ def class_switcher():
     if ss.get("class_name") not in options:
         ss["class_name"] = "All classes"
     with st.sidebar:
-        st.markdown(f'<div class="brand">◆  {ui.APP_NAME}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="brand"><b>◆</b>  {ui.APP_NAME}</div>', unsafe_allow_html=True)
         st.selectbox("Class", options, key="class_name")
         with st.popover("Manage classes", icon=":material/tune:", use_container_width=True):
             st.text_input("New class name", key="new_class", placeholder="e.g. Class 10B")

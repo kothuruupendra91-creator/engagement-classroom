@@ -8,8 +8,8 @@ import database as db
 from expression import EMOTIONS
 from ui import ESTIMATE_NOTE, hero, mmss
 
-EMO_COLOURS = {"neutral": "#94A3B8", "happy": "#4ADE80", "surprised": "#22D3EE", "sad": "#60A5FA",
-               "angry": "#F87171", "fearful": "#A78BFA", "disgusted": "#FBBF24"}
+EMO_COLOURS = {"neutral": "#B5C7BD", "happy": "#6EE7A8", "surprised": "#FFD84D", "sad": "#7DD3FC",
+               "angry": "#FF7B7B", "fearful": "#C4B5FD", "disgusted": "#FB923C"}
 MIN_CONF = 0.5
 
 
@@ -63,7 +63,7 @@ def analytics_panel(sid):
         st.altair_chart(alt.Chart(d).mark_line(strokeWidth=2.2).encode(
             x="Minutes:Q", y=alt.Y("value:Q", title=None, scale=alt.Scale(domain=[0, 100])),
             color=alt.Color("Series:N", legend=alt.Legend(orient="bottom", title=None),
-                            scale=alt.Scale(range=["#22D3EE", "#A78BFA"]))).properties(height=240),
+                            scale=alt.Scale(range=["#FFD84D", "#C4B5FD"]))).properties(height=240),
             use_container_width=True)
     with b:
         st.markdown('<div class="sec">Expression totals</div>', unsafe_allow_html=True)

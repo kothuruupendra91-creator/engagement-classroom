@@ -51,16 +51,16 @@ def tracks_charts(df, ev, play_t):
         t_b = t_a + pd.Timedelta(seconds=1)
     xs = alt.Scale(domain=[_dt(t_a), _dt(t_b)])
     xax = alt.Axis(format="%H:%M:%S", title=None)
-    rule = alt.Chart(pd.DataFrame({"ts": [play_t]})).mark_rule(color="#E6EAF5", strokeWidth=1.6).encode(
+    rule = alt.Chart(pd.DataFrame({"ts": [play_t]})).mark_rule(color="#EEF5EF", strokeWidth=1.6).encode(
         x=alt.X("ts:T", scale=xs))
     base = alt.Chart(df)
     ypct = alt.Scale(domain=[0, 100])
     area = base.mark_area(opacity=0.15, color=ACCENT).encode(
         x=alt.X("ts:T", scale=xs, axis=xax),
-        y=alt.Y("class_pct:Q", title="Engagement %", scale=ypct, axis=alt.Axis(minExtent=130, tickCount=4)))
+        y=alt.Y("class_pct:Q", title="Engagement %", scale=ypct, axis=alt.Axis(minExtent=141, tickCount=4)))
     line = base.mark_line(color=ACCENT, strokeWidth=2.4, interpolate="monotone").encode(
         x=alt.X("ts:T", scale=xs, axis=xax),
-        y=alt.Y("class_pct:Q", title="Engagement %", scale=ypct, axis=alt.Axis(minExtent=130, tickCount=4)))
+        y=alt.Y("class_pct:Q", title="Engagement %", scale=ypct, axis=alt.Axis(minExtent=141, tickCount=4)))
     top = (area + line + rule).properties(height=170)
 
     pts = ev[ev["event_type"].isin(POINT_TRACK)].copy()
@@ -69,13 +69,15 @@ def tracks_charts(df, ev, play_t):
     pts["When"] = pts["ts"].map(lambda t: mmss((t - t_a).total_seconds()))
     pts = pts[["ts", "Track", "Event", "When", "detail"]]
     keys = ("hand_raised", "question_asked", "engagement_drop", "engagement_rise", "teacher_note")
-    y = alt.Y("Track:N", sort=TRACKS, scale=alt.Scale(domain=TRACKS), axis=alt.Axis(title=None, minExtent=130, labelLimit=140))
+    y = alt.Y("Track:N", sort=TRACKS, scale=alt.Scale(domain=TRACKS), axis=alt.Axis(title=None, minExtent=165, labelLimit=140))
     marks = alt.Chart(pts).mark_point(filled=True, size=120, opacity=1).encode(
         x=alt.X("ts:T", scale=xs, axis=xax), y=y,
         color=alt.Color("Event:N", legend=None, scale=alt.Scale(domain=[EVENT_STYLE[k][0] for k in keys],
                                                               range=[EVENT_STYLE[k][2] for k in keys])),
         tooltip=["When", "Event", "detail"])
-    bars = alt.Chart(store.phone_intervals(ev, t_b)).mark_bar(height=12, cornerRadius=3, color="#F59E0B").encode(
+    phone_rows = store.phone_intervals(ev, t_b)
+    phone_rows["Track"] = "Phone visible"
+    bars = alt.Chart(phone_rows).mark_bar(height=12, cornerRadius=3, color="#F472B6").encode(
         x=alt.X("start:T", scale=xs), x2="end:T", y=y)
     return top, (bars + marks + rule).properties(height=150)
 
@@ -87,8 +89,8 @@ def inspector(df, ev, pick, t0):
     st.markdown(ui.big_kpi(f"Engagement at {mmss(r['elapsed'])}", f"{r['class_pct']:.0f}%", ui.pct_colour(r["class_pct"]),
                            f"{d:+.0f} vs 30 s earlier", ui.GOOD if d >= 0 else ui.BAD), unsafe_allow_html=True)
     st.markdown(ui.tile_grid([("Engaged", int(r["engaged"]), ui.GOOD), ("Partial", int(r["partial"]), ui.WARN),
-                              ("Disengaged", int(r["disengaged"]), ui.BAD), ("Hands", int(r["hands"]), "#A78BFA"),
-                              ("Phones", int(r["phones"]), "#F59E0B"), ("Students", int(r["total"]), "#60A5FA")]),
+                              ("Disengaged", int(r["disengaged"]), ui.BAD), ("Hands", int(r["hands"]), "#C4B5FD"),
+                              ("Phones", int(r["phones"]), "#F472B6"), ("Students", int(r["total"]), "#7DD3FC")]),
                 unsafe_allow_html=True)
     near = ev[((ev["ts"] - r["ts"]).abs() <= pd.Timedelta(seconds=15)) & ~ev["event_type"].isin(HIDE)]
     st.markdown('<div class="sec">Within 15 seconds</div>', unsafe_allow_html=True)
@@ -247,10 +249,10 @@ def review_page(pages):
         with a:
             st.markdown('<div class="sec">Students per level</div>', unsafe_allow_html=True)
             st.line_chart(s[["engaged", "partial", "disengaged"]].resample(rule).mean().dropna(),
-                          color=["#4ADE80", "#FBBF24", "#F87171"])
+                          color=["#6EE7A8", "#FB923C", "#FF7B7B"])
         with b:
             st.markdown('<div class="sec">Hands raised and phones</div>', unsafe_allow_html=True)
-            st.line_chart(s[["hands", "phones"]].resample(rule).max().dropna(), color=["#A78BFA", "#F59E0B"])
+            st.line_chart(s[["hands", "phones"]].resample(rule).max().dropna(), color=["#C4B5FD", "#F472B6"])
 
     # ---------------- Students (the class as a group) ----------------
     with t_stu:
@@ -262,7 +264,7 @@ def review_page(pages):
         k2[2].metric("Readings with a raised hand", f"{(df['hands'] > 0).mean() * 100:.0f}%")
         k2[3].metric("Readings with a phone", f"{(df['phones'] > 0).mean() * 100:.0f}%")
         names = ["engaged", "partial", "disengaged"]
-        cols = ["#4ADE80", "#FBBF24", "#F87171"]
+        cols = ["#6EE7A8", "#FB923C", "#FF7B7B"]
         lv = df.melt(id_vars="ts", value_vars=names, var_name="Level", value_name="Students")
         st.markdown('<div class="sec">Students per level over time</div>', unsafe_allow_html=True)
         st.altair_chart(alt.Chart(lv).mark_area(opacity=0.9).encode(
@@ -279,7 +281,7 @@ def review_page(pages):
                 tooltip=["Level", alt.Tooltip("Percent:Q", format=".0f")]).properties(height=220), use_container_width=True)
         with b:
             st.markdown('<div class="sec">Students seen over time</div>', unsafe_allow_html=True)
-            st.line_chart(df.set_index("ts")[["total"]], color=["#60A5FA"])
+            st.line_chart(df.set_index("ts")[["total"]], color=["#7DD3FC"])
 
     # ---------------- Analytics ----------------
     with t_ana:
