@@ -22,7 +22,7 @@ def settings_page():
     S = ss.settings
     release_camera(get_camera_holder())          # the camera is only on while the Live page is open
 
-    with st.form("settings"):
+    with st.form("settings_form"):
         st.markdown('<div class="sec">Camera</div>', unsafe_allow_html=True)
         src = st.selectbox("Camera source", ["local", "browser"], index=0 if S["camera_source"] == "local" else 1,
                            format_func=lambda x: "This computer's camera (run locally)" if x == "local"

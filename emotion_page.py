@@ -22,15 +22,10 @@ def emotion_table(df):
     return emo, (valid > 0) & (conf >= MIN_CONF), conf
 
 
-def analytics_view_page():
-    hero("Analytics", "Expression estimates over time, and exactly how the score is calculated", "📊")
+def analytics_panel(sid):
+    """Expression analytics and the score explanation for one session (used inside Review)."""
     st.caption(ESTIMATE_NOTE + " Expressions are rough estimates from facial landmarks and are not used "
                                "in the engagement score.")
-    sessions = db.list_sessions()
-    if not sessions:
-        st.info("No data yet. Run a session on the Live dashboard first.")
-        return
-    sid = st.selectbox("Session", sessions)
     df = db.read_session(sid)
     df["ts"] = pd.to_datetime(df["ts"])
     t0 = df["ts"].min()
@@ -80,15 +75,16 @@ def analytics_view_page():
     st.markdown("""
 | Situation (per student) | Level |
 |---|---|
-| Hand raised while a question is open | 🟢 Engaged |
-| Facing the board, no phone | 🟢 Engaged |
-| Facing the board but a phone is near, or head turned slightly | 🟠 Partial |
-| Looking away or head down (or face hidden) | 🔴 Disengaged |
+| Hand raised while a question is open | Engaged |
+| Facing the board, no phone | Engaged |
+| Facing the board but a phone is near, or head turned slightly | Partial |
+| Looking away or head down (or face hidden) | Disengaged |
 
 **Class engagement % = (engaged + 0.5 × partial) ÷ students × 100**, then averaged over the last 10 readings
 to avoid jumps. Head direction is compared with the calibrated "looking at the board" position.""")
     pick = st.select_slider("Worked example: choose a time", options=list(range(len(df))),
-                            format_func=lambda i: mmss((df['ts'].iloc[i] - t0).total_seconds()), value=len(df) - 1)
+                            format_func=lambda i: mmss((df['ts'].iloc[i] - t0).total_seconds()), value=len(df) - 1,
+                            key=f"worked_{sid}")
     r = df.iloc[pick]
     n = max(int(r["total"]), 1)
     st.code(f"({int(r['engaged'])} engaged + 0.5 × {int(r['partial'])} partial) ÷ {n} students × 100 "
@@ -96,3 +92,13 @@ to avoid jumps. Head direction is compared with the calibrated "looking at the b
             language=None)
     st.caption("Expression labels come from face-landmark scores (smile, brow raise, frown and so on). "
                "They are approximate, vary between people and cultures, and need a clear, close, well-lit face.")
+
+
+def analytics_view_page():
+    """Stand-alone version (kept for compatibility)."""
+    hero("Analytics", "Expression estimates over time, and exactly how the score is calculated")
+    sessions = db.list_sessions()
+    if not sessions:
+        st.info("No data yet. Run a session on the Live page first.")
+        return
+    analytics_panel(st.selectbox("Session", sessions))

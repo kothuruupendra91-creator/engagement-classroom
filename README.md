@@ -77,3 +77,12 @@ python test_logic.py
 streamlit run app.py
 ```
 Or double-click `START.bat`. Then open [http://localhost:8501](http://localhost:8501) in your browser.
+
+## New interface (hybrid design)
+Sidebar groups: Overview (Home), Monitor (Live), Sessions (All sessions, Review, Compare), Output (Reports), System (Privacy and settings).
+- Class switcher at the top of the sidebar. Sessions started on the Live page are tagged with the selected class.
+- Live: action row, status chips, 15-minute timeline strip, event stream.
+- All sessions: searchable table with trend lines; select one row to review it, or several to compare.
+- Review: Timeline (multi-track chart with playhead), Overview, Students, Analytics, Notes, Report.
+
+If a fresh install says "pyarrow requires NumPy 2": run  pip install "pyarrow<20"
